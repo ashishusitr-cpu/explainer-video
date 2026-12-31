@@ -196,7 +196,7 @@ export async function renderExplainer({
         const probe = execFileSync("ffprobe", [
           "-v",
           "error",
-          "-select-streams",
+          "-select_streams",
           "a:0",
           "-show_entries",
           "stream=codec_type",
