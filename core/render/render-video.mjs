@@ -109,6 +109,9 @@ export async function renderExplainer({
 
     // 3. Render Full H.264 MP4 Video if requested
     if (outMp4) {
+      if (audioPath && !fs.existsSync(audioPath)) {
+        throw new Error(`Audio file not found: ${audioPath}`);
+      }
       const absOut = path.resolve(outMp4);
       fs.mkdirSync(path.dirname(absOut), { recursive: true });
       const totalFrames = Math.max(1, Math.round(totalDur * fps));
@@ -189,6 +192,21 @@ export async function renderExplainer({
           absOut,
         ], { stdio: "ignore" });
         fs.unlinkSync(tmpSilent);
+
+        const probe = execFileSync("ffprobe", [
+          "-v",
+          "error",
+          "-select_streams",
+          "a",
+          "-show_entries",
+          "stream=codec_type",
+          "-of",
+          "csv=p=0",
+          absOut,
+        ], { encoding: "utf-8" });
+        if (!probe.trim()) {
+          throw new Error(`Muxed output has no audio stream: ${absOut}`);
+        }
       }
     }
 
